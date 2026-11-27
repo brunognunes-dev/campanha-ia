@@ -20,19 +20,20 @@ sample_data = {
 def on_step(msg: str, step: int):
     print(f"[{step}/3] {msg}")
 
-print("Iniciando orquestração completa dos 3 agentes...")
-result = generate_full_campaign(sample_data, progress_callback=on_step)
+if __name__ == "__main__":
+    print("Iniciando orquestração completa dos 3 agentes...")
+    result = generate_full_campaign(sample_data, progress_callback=on_step)
 
-print("\n===============================")
-print("RESULTADO DO AGENTE 3 (REVISOR)")
-print("===============================")
-print(result["review_and_final"])
-print("===============================\n")
+    print("\n===============================")
+    print("RESULTADO DO AGENTE 3 (REVISOR)")
+    print("===============================")
+    print(result["review_and_final"])
+    print("===============================\n")
 
-# Validacoes de aceitacao
-assert result.get("strategy"), "Estratégia do Agente 1 não encontrada."
-assert result.get("preliminary_copy"), "Textos do Agente 2 não encontrados."
-assert result.get("review_and_final"), "Revisão do Agente 3 não encontrada."
-assert len(result["review_and_final"]) > 150, "A saída do revisor foi excessivamente curta."
+    # Validacoes de aceitacao
+    assert result.get("strategy"), "Estratégia do Agente 1 não encontrada."
+    assert result.get("preliminary_copy"), "Textos do Agente 2 não encontrados."
+    assert result.get("review_and_final"), "Revisão do Agente 3 não encontrada."
+    assert len(result["review_and_final"]) > 150, "A saída do revisor foi excessivamente curta."
 
-print("SUCESSO: Pipeline multiagente completo validado com êxito!")
+    print("SUCESSO: Pipeline multiagente completo validado com êxito!")

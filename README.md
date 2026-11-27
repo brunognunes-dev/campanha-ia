@@ -8,9 +8,9 @@
 [![n8n](https://img.shields.io/badge/Automation-n8n%20Workflow-EA580C.svg)](https://n8n.io/)
 [![Google Sheets](https://img.shields.io/badge/Sheets-Registration-34A853.svg)](https://www.google.com/sheets/about/)
 [![Gmail](https://img.shields.io/badge/Email-Gmail%20API-EA4335.svg)](https://workspace.google.com/products/gmail/)
-[![Tests](https://img.shields.io/badge/Tests-147%20Passed-brightgreen.svg)](#11-suíte-de-testes-automatizados)
+[![Tests](https://img.shields.io/badge/Tests-165%20Passed-brightgreen.svg)](#11-suíte-de-testes-automatizados)
 
-O **MarketFlow AI** é uma plataforma avançada desenvolvida para a concepção, planejamento, redação, revisão e distribuição automatizada de **campanhas de marketing digital multicanal**. A solução integra **pesquisa de mercado em tempo real**, **orquestração determinística multiagente com LangGraph**, **validação estrutural de saídas**, **camada abrangente de guardrails regulatórios** e **automação externa para registro no Google Sheets e notificação via Gmail através do n8n**.
+O **MarketFlow AI** é uma plataforma avançada desenvolvida para a concepção, planejamento, redação, revisão e distribuição automatizada de **campanhas de marketing digital multicanal**. A solução integra **pesquisa de mercado em tempo real**, **orquestração determinística multiagente com LangGraph**, **validação estrutural de saídas**, **camada abrangente de guardrails regulatórios**, **modo demonstração 100% offline para apresentações acadêmicas** e **automação externa para registro no Google Sheets e notificação via Gmail através do n8n**.
 
 Desenvolvido por **Bruno Gabriel Nunes** no âmbito do **Programa Geração Tech 2026 — Curso de IA Generativa**.
 
@@ -63,6 +63,7 @@ O **MarketFlow AI** transforma um briefing de produto ou serviço em uma campanh
 | **Google Sheets API** | Banco de dados persistente e tabular do histórico de campanhas geradas. |
 | **Gmail API** | Despacho de notificações por e-mail com relatório executivo anexado para a equipe de revisão. |
 | **Requests / OpenAI SDK** | Comunicação HTTP segura com sanitização de credenciais, proteção contra vazamento de tokens e mascaramento de logs. |
+| **Modo Demonstração Offline** | Módulo local determinístico baseado no caso Café Aurora (`demo_service.py`) para avaliações e testes sem consumo de APIs externas. |
 
 ---
 
@@ -306,15 +307,20 @@ streamlit run app.py
 ```
 Acesse o estúdio no navegador em: `http://localhost:8501`.
 
+### 6. Modo Demonstração Offline (100% Offline):
+O MarketFlow AI dispõe de um modo de demonstração completo (`demo_service.py`) baseado na campanha fictícia do **Café Aurora (Fortaleza - CE — 'Sua Pausa Especial')**.
+- Permite demonstrar todas as telas, relatórios, métricas de guardrails e exportações sem consumir créditos de APIs externas (OpenRouter, Tavily) e sem disparar webhooks reais do n8n.
+- Ativável diretamente na interface através do seletor de modo ou como modo padrão para bancas avaliadoras e apresentações acadêmicas.
+
 ---
 
 ## 🧪 11. Suíte de Testes Automatizados
 
-O MarketFlow AI conta com uma suíte abrangente de **147 testes automatizados** utilizando **mocks puros**. Nenhum teste consome créditos ou realiza requisições HTTP reais.
+O MarketFlow AI conta com uma suíte abrangente de **165 testes automatizados** utilizando **mocks puros**. Nenhum teste consome créditos ou realiza requisições HTTP reais.
 
-### Executar Toda a Suíte Unificada (147 Testes):
+### Executar Toda a Suíte Unificada (165 Testes):
 ```bash
-python -m unittest test_langgraph_orchestration test_agent1_research_mock test_agent4_mock test_guardrails test_n8n_v2_sheets_mock test_research_service test_robustness test_output_validation test_openrouter_service test_failure_recovery_scenarios test_reviewer_agent -v
+python -m unittest discover -s . -p "test_*.py" -v
 ```
 
 ### Módulos de Teste Detalhados:
@@ -331,7 +337,8 @@ python -m unittest test_langgraph_orchestration test_agent1_research_mock test_a
 | `test_openrouter_service.py` | 12 | Recuperação de `finish_reason='length'`, ContextVars e erros HTTP. |
 | `test_failure_recovery_scenarios.py` | 11 | Cenários de falha ponta a ponta (Campanha fictícia Café Aurora). |
 | `test_reviewer_agent.py` | 9 | Entrega mandatória das versões finais corrigidas pelo Agente 3. |
-| **Total de Testes Formais** | **147** | **100% Aprovados (0 falhas / 0 erros)** |
+| `test_demo_mode.py` | 18 | Integridade do Modo Demonstração Offline, 4 agentes, canais e bloqueio n8n. |
+| **Total de Testes Formais** | **165** | **100% Aprovados (0 falhas / 0 erros)** |
 
 ### Testes Adicionais de Exportação e Contratos HTTP:
 ```bash
@@ -353,10 +360,11 @@ campanha-ia/
 ├── guardrails.py                      # 7 checks de compliance, score e detecção de riscos
 ├── openrouter_service.py              # Cliente OpenRouter com recuperação de truncamento
 ├── research_service.py                # Integração com Tavily Search API, sanitização e cache
+├── demo_service.py                    # Simulação 100% offline da campanha fictícia Café Aurora
 ├── automation_service.py              # Cliente HTTP seguro com webhook do n8n
 ├── ui_components.py                   # Componentes visuais estilizados em HTML/CSS
 ├── requirements.txt                   # Dependências do ecossistema Python
-├── .gitignore                         # Exclusão de segredos (.secrets.toml) e temporários
+├── .gitignore                         # Exclusão de segredos (.secrets.toml), prompts e temporários
 ├── .streamlit/
 │   ├── config.toml                    # Otimizações de tema e renderização
 │   ├── secrets.toml                   # Credenciais locais de desenvolvimento (ignorado)
@@ -376,6 +384,7 @@ campanha-ia/
     ├── test_openrouter_service.py
     ├── test_failure_recovery_scenarios.py
     ├── test_reviewer_agent.py
+    ├── test_demo_mode.py
     ├── test_export.py
     └── test_stage9_unit.py
 ```
@@ -400,4 +409,4 @@ campanha-ia/
 - **Iniciativa:** **Programa Geração Tech 2026**
 - **Trilha:** **Curso de IA Generativa**
 - **Repositório:** [https://github.com/brunognunes-dev/campanha-ia](https://github.com/brunognunes-dev/campanha-ia)
-- **Branch Principal de Desenvolvimento:** `feature/marketflow-v2`
+- **Branch Principal de Entrega:** `main`

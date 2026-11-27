@@ -16,13 +16,15 @@ sample_data = {
     "channels": ["Instagram", "WhatsApp", "E-mail marketing"]
 }
 
-print("Executando teste do Agente 1 (Estrategista)...")
-strategy = run_strategist_agent(sample_data)
+if __name__ == "__main__":
+    print("Executando teste do Agente 1 (Estrategista)...")
+    strategy = run_strategist_agent(sample_data)
 
-print("\n--- ESTRATÉGIA GERADA ---")
-print(strategy)
-print("--------------------------")
+    print("\n--- ESTRATÉGIA GERADA ---")
+    print(strategy)
+    print("--------------------------")
 
-# Validacoes basicas dos criterios de aceitacao
-assert len(strategy) > 100, "A resposta do Estrategista foi excessivamente curta."
-print("\nSUCESSO: Agente 1 executou com êxito e produziu a estratégia completa!")
+    # Validacoes basicas dos criterios de aceitacao
+    assert len(strategy) > 100, "A resposta do Estrategista foi excessivamente curta."
+    print("\nSUCESSO: Agente 1 executou com êxito e produziu a estratégia completa!")
+

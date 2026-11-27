@@ -17,20 +17,21 @@ sample_data = {
     "channels": ["Instagram", "WhatsApp"]  # Testando deliberadamente sem E-mail para checar canal seletivo
 }
 
-print("1. Gerando estratégia com Agente 1...")
-strategy = run_strategist_agent(sample_data)
-print("Estratégia concluída.")
+if __name__ == "__main__":
+    print("1. Gerando estratégia com Agente 1...")
+    strategy = run_strategist_agent(sample_data)
+    print("Estratégia concluída.")
 
-print("\n2. Executando Agente 2 (Copywriter)...")
-copy_result = run_copywriter_agent(sample_data, strategy)
+    print("\n2. Executando Agente 2 (Copywriter)...")
+    copy_result = run_copywriter_agent(sample_data, strategy)
 
-print("\n--- TEXTOS GERADOS PELO COPYWRITER ---")
-print(copy_result)
-print("---------------------------------------")
+    print("\n--- TEXTOS GERADOS PELO COPYWRITER ---")
+    print(copy_result)
+    print("---------------------------------------")
 
-# Validacoes de aceitacao
-assert len(copy_result) > 100, "O texto do Copywriter foi excessivamente curto."
-assert "Instagram" in copy_result or "instagram" in copy_result.lower(), "Instagram deveria estar presente nos textos."
-assert "WhatsApp" in copy_result or "whatsapp" in copy_result.lower(), "WhatsApp deveria estar presente nos textos."
+    # Validacoes de aceitacao
+    assert len(copy_result) > 100, "O texto do Copywriter foi excessivamente curto."
+    assert "Instagram" in copy_result or "instagram" in copy_result.lower(), "Instagram deveria estar presente nos textos."
+    assert "WhatsApp" in copy_result or "whatsapp" in copy_result.lower(), "WhatsApp deveria estar presente nos textos."
 
-print("\nSUCESSO: Agente 2 executou com êxito e respeitou os canais selecionados!")
+    print("\nSUCESSO: Agente 2 executou com êxito e respeitou os canais selecionados!")
