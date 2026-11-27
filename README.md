@@ -1,164 +1,228 @@
-# MarketFlow AI — Intelligent Marketing Campaign Studio
+# MarketFlow AI — Intelligent Marketing Campaign Studio (v2.0)
 
 [![Python](https://img.shields.io/badge/Python-3.11%2B-blue.svg)](https://www.python.org/)
 [![Streamlit](https://img.shields.io/badge/Streamlit-1.35%2B-FF4B4B.svg)](https://streamlit.io/)
-[![LangGraph](https://img.shields.io/badge/Orchestrator-LangGraph-059669.svg)](https://langchain-ai.github.io/langgraph/)
+[![LangGraph](https://img.shields.io/badge/Orchestrator-LangGraph%200.2%2B-059669.svg)](https://langchain-ai.github.io/langgraph/)
 [![OpenRouter](https://img.shields.io/badge/Gateway-OpenRouter-6366F1.svg)](https://openrouter.ai/)
 [![Tavily](https://img.shields.io/badge/Search-Tavily%20API-0284C7.svg)](https://tavily.com/)
-[![n8n](https://img.shields.io/badge/Automation-n8n-EA580C.svg)](https://n8n.io/)
+[![n8n](https://img.shields.io/badge/Automation-n8n%20Workflow-EA580C.svg)](https://n8n.io/)
 [![Google Sheets](https://img.shields.io/badge/Sheets-Registration-34A853.svg)](https://www.google.com/sheets/about/)
 [![Gmail](https://img.shields.io/badge/Email-Gmail%20API-EA4335.svg)](https://workspace.google.com/products/gmail/)
+[![Tests](https://img.shields.io/badge/Tests-147%20Passed-brightgreen.svg)](#11-suíte-de-testes-automatizados)
 
-O **MarketFlow AI** é uma plataforma avançada desenvolvida para a criação estruturada, fundamentada e automatizada de campanhas completas de marketing digital multicanal. A aplicação combina **pesquisa de tendências em tempo real**, **orquestração determinística multiagente via LangGraph**, **camada de conformidade e guardrails**, e **automação externa de registro e entrega via n8n, Google Sheets e Gmail**.
+O **MarketFlow AI** é uma plataforma avançada desenvolvida para a concepção, planejamento, redação, revisão e distribuição automatizada de **campanhas de marketing digital multicanal**. A solução integra **pesquisa de mercado em tempo real**, **orquestração determinística multiagente com LangGraph**, **validação estrutural de saídas**, **camada abrangente de guardrails regulatórios** e **automação externa para registro no Google Sheets e notificação via Gmail através do n8n**.
+
+Desenvolvido por **Bruno Gabriel Nunes** no âmbito do **Programa Geração Tech 2026 — Curso de IA Generativa**.
 
 ---
 
-## 🎯 1. Objetivo do MarketFlow AI
+## 📑 Sumário
 
-O objetivo do MarketFlow AI é transformar um briefing inicial bruto em uma campanha publicitária abrangente, consistente e pronta para execução, eliminando alucinações e garantindo aderência estrita às diretrizes da marca e às normas comerciais.
+1. [Objetivo da Aplicação](#1-objetivo-da-aplicação)
+2. [Tecnologias Utilizadas](#2-tecnologias-utilizadas)
+3. [Arquitetura Geral do Sistema](#3-arquitetura-geral-do-sistema)
+4. [Pipeline Multiagente com LangGraph](#4-pipeline-multiagente-com-langgraph)
+5. [Validação Estrutural Leve (output_validation.py)](#5-validação-estrutural-leve-output_validationpy)
+6. [Gateway OpenRouter e Resiliência (openrouter_service.py)](#6-gateway-openrouter-e-resiliência-openrouter_servicepy)
+7. [Pesquisa Externa e Tratamento de Fontes (Tavily API)](#7-pesquisa-externa-e-tratamento-de-fontes-tavily-api)
+8. [Camada de Guardrails e Compliance Publicitário](#8-camada-de-guardrails-e-compliance-publicitário)
+9. [Automação de Processos com n8n, Sheets e Gmail](#9-automação-de-processos-com-n8n-sheets-e-gmail)
+10. [Instalação e Configuração de Desenvolvimento](#10-instalação-e-configuração-de-desenvolvimento)
+11. [Suíte de Testes Automatizados](#11-suíte-de-testes-automatizados)
+12. [Estrutura do Repositório](#12-estrutura-do-repositório)
+13. [Limitações e Considerações Éticas](#13-limitações-e-considerações-éticas)
+14. [Autoria e Créditos](#14-autoria-e-créditos)
 
-A solução cobre o ciclo completo de planejamento e produção:
-- **Pesquisa de Mercado:** Consulta a dados reais e tendências recentes antes da geração estratégica.
-- **Estratégia Coesa:** Posicionamento de valor, proposta central e direcionamento de tom de voz.
-- **Redação Publicitária Multicanal:** Produção de peças sob medida para Instagram, WhatsApp e E-mail marketing.
-- **Revisão Crítica e SEO:** Avaliação estrutural, validação de apelos de venda e sugestão de palavras-chave para descoberta orgânica.
-- **Direção de Arte e Prompts de Imagem:** Especificação estética e geração de prompts detalhados para geradores generativos visuais.
-- **Conformidade Determinística (Guardrails):** Análise automatizada de risco legal, promessas excessivas e consistência de briefing.
-- **Distribuição e Registro:** Exportação em Markdown (.md) e Texto (.txt), além de despacho via webhook seguro para registro no Google Sheets e envio aos revisores humanos via Gmail.
+---
+
+## 🎯 1. Objetivo da Aplicação
+
+O **MarketFlow AI** transforma um briefing de produto ou serviço em uma campanha publicitária abrangente, consistente e pronta para veiculação, combatendo alucinações de modelos de linguagem e assegurando conformidade com boas práticas de marketing e publicidade ética.
+
+### Principais Entregas:
+- **Fundamentação Mercadológica:** Busca prévia de tendências e dados do setor via Tavily Search API antes de qualquer geração criativa.
+- **Estratégia Coesa:** Posicionamento de marca, público-alvo, proposta de valor, mensagem central orientadora e direcionamento de tom de voz.
+- **Redação Multicanal:** Produção de peças sob medida para os canais selecionados (*Instagram*, *WhatsApp* e *E-mail marketing*).
+- **Revisão Crítica e Textos Finais:** Diagnóstico sucinto de falhas de tom e clareza, otimização temática (SEO orientativo) e **entrega mandatória das versões finais prontas para uso**.
+- **Direção Visual e Prompts de Arte:** Identidade visual técnica e prompts detalhados em inglês para geradores de imagens (Midjourney, DALL-E 3, Flux).
+- **Conformidade Determinística:** Análise de integridade estrutural, cobertura de canais e bloqueio preventivo de promessas comerciais graves (ex.: retorno garantido, curas milagrosas).
+- **Exportação e Automação:** Download imediato em Markdown (.md) e Texto Puro (.txt), além de disparo via webhook seguro para registro e revisão humana externa.
 
 ---
 
 ## 🛠️ 2. Tecnologias Utilizadas
 
-| Tecnologia | Função na Aplicação |
+| Tecnologia | Finalidade no Projeto |
 |---|---|
-| **Python 3.11+** | Linguagem principal do backend e orquestração. |
-| **Streamlit 1.35+** | Interface visual moderna com arquitetura Dark SaaS Studio, CSS refinado, gestão de sessão e reatividade em tempo real. |
-| **LangGraph 0.2+** | Orquestração do pipeline multiagente determinístico com estado compartilhado (`CampaignState`), sem ciclos infinitos e com propagação de progresso via callbacks. |
-| **OpenRouter API** | Gateway unificado de modelos de linguagem (LLM) com roteamento automático (`openrouter/auto`) e fallback de modelos. |
-| **Tavily Search API** | Motor de busca em tempo real otimizado para agentes de IA, com sanitização de dados, normalização de fontes e cache em memória. |
-| **Guardrails Determinísticos** | Camada própria e determinística de validação sintática, estrutural e regulatória de publicidade. |
-| **n8n Workflow Automation** | Orquestrador de processos que processa submissões via Webhook seguro com autenticação de cabeçalho (`Header Auth`). |
-| **Google Sheets API** | Registro persistente e tabulado do histórico de submissões das campanhas gerenciado pelo n8n. |
-| **Gmail API** | Disparo automatizado de e-mails de notificação e revisão com o relatório integral da campanha. |
-| **Requests / OpenAI SDK** | Clientes HTTP de alta performance para comunicação com APIs externas com sanitização de credenciais e mascaramento de logs. |
+| **Python 3.11+** | Linguagem principal do backend, tipagem estática e lógica de orquestração. |
+| **Streamlit 1.35+** | Interface interativa com arquitetura *Dark SaaS Studio*, custom CSS, gerenciamento de estado de sessão e reatividade em tempo real. |
+| **LangGraph 0.2+** | Orquestração do fluxo multiagente com grafo dirigido cíclico/acíclico determinístico, propagação de estado e callbacks. |
+| **OpenRouter API** | Gateway unificado para modelos de linguagem com failover dinâmico, auto-routing e isolamento de sessão via `contextvars`. |
+| **Tavily Search API** | Motor de busca em tempo real especializado para IA, com normalização de fontes, sanitização de injeções de prompt e cache em memória. |
+| **n8n Workflow** | Orquestrador de processos que recebe o webhook autenticado (`X-Campanha-Token`) e distribui para Sheets e Gmail. |
+| **Google Sheets API** | Banco de dados persistente e tabular do histórico de campanhas geradas. |
+| **Gmail API** | Despacho de notificações por e-mail com relatório executivo anexado para a equipe de revisão. |
+| **Requests / OpenAI SDK** | Comunicação HTTP segura com sanitização de credenciais, proteção contra vazamento de tokens e mascaramento de logs. |
 
 ---
 
-## 🤖 3. Arquitetura Multiagente e Responsabilidades
+## 🏛️ 3. Arquitetura Geral do Sistema
 
-A geração da campanha é estruturada em uma cadeia linear de **4 agentes especializados de IA** antecedidos por uma etapa de pesquisa de mercado e sucedidos por uma camada de compliance:
+O fluxo de dados da aplicação percorre seis camadas integradas:
 
-```
-[ Usuário / Streamlit UI ]
-           │ (Briefing validado)
-           ▼
-[ Pesquisa Web (Tavily API) ] ──► Fontes reais de mercado (URLs, títulos e trechos)
-           │
-           ▼
-[ Agente 1: Pesquisador & Estrategista ] ──► Plano estratégico fundamentado em fatos
-           │
-           ▼
-[ Agente 2: Copywriter Multicanal ]      ──► Textos adaptados aos canais selecionados
-           │
-           ▼
-[ Agente 3: Revisor Crítico & SEO ]      ──► Refinamento, coerência e palavras-chave
-           │
-           ▼
-[ Agente 4: Designer de Prompts de Imagem] ──► Direção visual e prompts de arte
-           │
-           ▼
-[ Guardrails de Compliance ]             ──► Avaliação determinística de conformidade
-           │
-     ┌─────┴────────────────────────────────┐
-     ▼                                      ▼
-[ Exportação de Arquivos ]             [ Automação n8n ]
-(.md e .txt)                                   │ (Webhook + Header Auth)
-                                        ┌──────┴──────┐
-                                        ▼             ▼
-                              [ Google Sheets ]  [ Gmail API ]
+```mermaid
+flowchart TD
+    User([Usuário / Interface Streamlit]) -->|1. Briefing estruturado| Research[Pesquisa Externa - Tavily API]
+    Research -->|Fontes normalizadas ou fallback seguro| LG_START((LangGraph START))
+    
+    subgraph Pipeline_Multiagente [Pipeline Multiagente LangGraph]
+        LG_START --> Node1[Nó 1: Pesquisador & Estrategista]
+        Node1 -->|Estratégia + Validação| Node2[Nó 2: Copywriter Multicanal]
+        Node2 -->|Textos Preliminares + Validação| Node3[Nó 3: Revisor SEO & Textos Finais]
+        Node3 -->|Diagnóstico + Versões Finais| Node4[Nó 4: Designer de Prompts de Imagem]
+        Node4 -->|Prompts Técnicos Visuais| Node5[Nó 5: Guardrails de Compliance]
+    end
+    
+    Node5 --> LG_END((LangGraph END))
+    
+    LG_END --> OutputVal{Validação Estrutural e Guardrails}
+    OutputVal -->|Aprovado / Com Avisos| Studio[Dashboard Streamlit]
+    OutputVal -->|Bloqueio Crítico| BlockScreen[Alerta de Compliance & Correção]
+    
+    Studio --> ExportMD[Download .md e .txt]
+    Studio -->|Confirmação de Revisão Humana| WebhookN8N[Webhook n8n - Header Auth]
+    
+    subgraph Automacao_Externa [Automação n8n]
+        WebhookN8N --> GSheets[Google Sheets API - Registro Histórico]
+        WebhookN8N --> Gmail[Gmail API - Envio ao Revisor]
+    end
 ```
 
-### Detalhamento dos Agentes:
-
-1. **Agente 1 — Pesquisador de Tendências e Estrategista de Marketing:**
-   - **Entrada:** Briefing original do formulário + resultados estruturados da pesquisa de mercado (Tavily).
-   - **Responsabilidade:** Estruturar a proposta de valor, mensagem central, posicionamento e tom de voz.
-   - **Diretriz de Integridade:** Separa categoricamente fatos comprovados de inferências ou suposições. Não inventa métricas, dados de mercado ou fontes fictícias.
-
-2. **Agente 2 — Copywriter Multicanal:**
-   - **Entrada:** Briefing da oferta + estratégia definida pelo Agente 1.
-   - **Responsabilidade:** Redigir conteúdos publicitários persuasivos exclusivamente para os canais selecionados pelo usuário:
-     - *Instagram:* Ganchos de atenção, corpo da legenda, chamadas para ação (CTA) e hashtags temáticas.
-     - *WhatsApp:* Mensagens conversacionais de abordagem direta e modelos de follow-up.
-     - *E-mail Marketing:* Linhas de assunto (com gatilhos de curiosidade/benefício), pré-cabeçalhos e corpo do e-mail.
-
-3. **Agente 3 — Revisor Crítico e Otimizador SEO:**
-   - **Entrada:** Briefing original + estratégia do Agente 1 + textos preliminares do Agente 2.
-   - **Responsabilidade:** Avaliar criticamente o alinhamento das peças à estratégia, conferir a consistência das promessas e chamadas para ação, sugerir palavras-chave estratégicas para busca orgânica e intenção de busca, e consolidar a versão final polida dos textos.
-
-4. **Agente 4 — Designer de Prompts de Imagem:**
-   - **Entrada:** Briefing da oferta + estratégia do Agente 1 + versão final dos textos do Agente 3.
-   - **Responsabilidade:** Definir o guia de direção visual da campanha (paleta de cores, estilo de iluminação, enquadramento e proporção/aspect ratio) e redigir prompts técnicos detalhados e prontos para uso em motores generativos visuais (Midjourney, DALL-E 3, Stable Diffusion) para cada canal ativo.
-
 ---
 
-## 🌐 4. Pesquisa Externa e Tratamento das Fontes (Tavily API)
+## 🤖 4. Pipeline Multiagente com LangGraph
 
-O módulo `research_service.py` conecta a aplicação à **Tavily Search API**, permitindo que a IA baseie o posicionamento mercadológico em dados reais do setor:
+A orquestração do pipeline multiagente está centralizada em `graph_orchestrator.py` utilizando o **LangGraph**:
 
-- **Execução Prévia:** A consulta externa é realizada de forma determinística antes da primeira chamada de LLM do Agente 1.
-- **Normalização e Validação:**
-  - Descarte rigoroso de itens sem URL válida, sem título ou com corpo vazio.
-  - Formatação padronizada contendo URL real, título da publicação, trecho observado e data de publicação (quando disponível).
-- **Sanitização de Segurança:** Filtro e neutralização preventiva contra potenciais ataques de injeção de prompt (*prompt injection*) embutidos no conteúdo de páginas de terceiros.
-- **Cache em Memória:** As consultas e seus resultados são mantidos em cache para evitar chamadas redundantes e desperdício de requisições durante a mesma sessão.
-- **Fallback Gracioso e Transparente:** Caso a API de pesquisa esteja sem chave configurada, com cota esgotada ou com problemas de rede, a aplicação não falha. O Agente 1 é instruído a seguir estritamente com os dados do briefing, e o relatório registra de forma explícita a indisponibilidade temporária da pesquisa externa, sem alucinar URLs ou fontes inexistentes.
-
----
-
-## 🧭 5. Orquestração com LangGraph
-
-A orquestração do pipeline multiagente é implementada no módulo `graph_orchestrator.py` utilizando o **LangGraph**:
-
-- **Grafo Dirigido Determinístico:** O fluxo é modelado por meio de um `StateGraph` estritamente sequencial:
-  `START` ➔ `pesquisador_tendencias` ➔ `copywriter` ➔ `especialista_seo` ➔ `designer_prompts_imagem` ➔ `guardrails` ➔ `END`.
-- **Estado Estruturado (`CampaignState`):** Um `TypedDict` central mantém e propaga os dados entre os nós:
-  - `form_data`: Dados do formulário de entrada.
-  - `research_data`: Dados normalizados da pesquisa externa.
-  - `strategy`: Saída estruturada do Agente 1.
-  - `preliminary_copy`: Textos gerados pelo Agente 2.
-  - `review_and_final`: Análise e versão final do Agente 3.
-  - `image_prompts`: Prompts e direção visual do Agente 4.
-  - `guardrails_result`: Dicionário com a avaliação determinística de conformidade.
-  - `error`: Registro de eventuais falhas durante o percurso.
-- **Comunicação Reativa com a UI:** Os eventos de início, conclusão e falha de cada nó são despachados para a interface do Streamlit em tempo real via callbacks (`RunnableConfig` e `contextvars.ContextVar`), atualizando o painel visual sem exigir polling ativo ou recargas de página.
-- **Controle de Execução:** Ausência intencional de ciclos ou comportamentos autônomos indeterminados, garantindo tempo de resposta previsível e custo controlado de tokens.
-
----
-
-## 🛡️ 6. Guardrails e Conformidade Publicitária
-
-A aplicação conta com um módulo determinístico independente de validação em `guardrails.py`, executado internamente ao grafo do LangGraph e exibido na interface visual:
-
-- **Validações Executadas (Sem chamadas adicionais a LLMs):**
-  - **Integridade Estrutural:** Validação da presença de todas as seções obrigatórias da estratégia, cópias, revisão e direção de arte.
-  - **Cobertura de Canais:** Verificação de que todos os canais solicitados no briefing receberam textos específicos.
-  - **Detecção de Promessas Irrealistas:** Identificação de expressões vedadas ou de alto risco publicitário (ex.: *"100% garantido"*, *"retorno sem risco"*, promessas de enriquecimento rápido, alegações médicas ou de cura não comprovadas).
-  - **Aderência aos Dados de Entrada:** Checagem de conformidade com a chamada para ação (CTA) e os diferenciais declarados.
-- **Classificação e Ações:**
-  - **Score de Conformidade:** Pontuação de 0 a 100 baseada na gravidade dos desvios identificados.
-  - **Status Aprovado (`approved`):** Campanha validada, sem bloqueios.
-  - **Avisos de Atenção (`warning`):** Alertas comerciais que recomendam verificação humana, mas não impedem o envio.
-  - **Falhas Críticas (`blocked`):** Bloqueio preventivo e automático do botão de disparo para a automação n8n. O usuário recebe diagnósticos com instruções claras de remediação para ajustar o briefing.
-
----
-
-## ⚡ 7. Integração n8n, Gmail e Google Sheets
-
-Após a geração da campanha e a aprovação pelos Guardrails, o usuário pode revisar os materiais e acionar o encaminhamento automatizado:
-
+### Sequência Linear do Grafo:
 ```
+START ➔ pesquisador_tendencias ➔ copywriter ➔ especialista_seo ➔ designer_prompts_imagem ➔ guardrails ➔ END
+```
+
+### Estado Compartilhado (`CampaignState`):
+O estado entre os nós é propagado por um `TypedDict` rigorosamente tipado:
+- `form_data`: Dados de entrada coletados no briefing.
+- `research_data`: Resultados higienizados e normalizados da Tavily.
+- `strategy`: Plano estratégico elaborado pelo Agente 1.
+- `preliminary_copy`: Textos preliminares produzidos pelo Agente 2.
+- `review_and_final`: Diagnóstico e **versões finais reescritas** do Agente 3.
+- `image_prompts`: Especificações de arte e prompts textuais do Agente 4.
+- `guardrails_result`: Diagnóstico determinístico de compliance legal e comercial.
+- `error`: Registro seguro de exceções caso alguma etapa seja interrompida.
+
+### Responsabilidade de Cada Agente:
+
+#### 🎯 Agente 1 — Pesquisador de Tendências e Estrategista
+- **Insumo:** Briefing do usuário + dados reais da pesquisa externa (Tavily).
+- **Função:** Define a proposta de valor, público-alvo detalhado, mensagem central unificadora e diretrizes de tom.
+- **Integridade:** Realiza separação categórica entre fatos verificados e hipóteses deduzidas. Caso a pesquisa externa esteja indisponível, assume fallback transparente sem inventar dados ou URLs.
+
+#### ✍️ Agente 2 — Copywriter Multicanal
+- **Insumo:** Briefing da oferta + estratégia definida pelo Agente 1.
+- **Função:** Redige conteúdos publicitários persuasivos exclusivamente para os canais selecionados:
+  - *Instagram:* Gancho de atenção, corpo da legenda, CTA clara e hashtags.
+  - *WhatsApp:* Mensagens diretas, conversacionais e envolventes.
+  - *E-mail Marketing:* Linha de assunto atrativa, preheader e corpo persuasivo.
+
+#### 🔍 Agente 3 — Revisor Crítico, SEO e Entrega de Textos Finais
+- **Insumo:** Briefing original + estratégia do Agente 1 + textos preliminares do Agente 2.
+- **Dupla Responsabilidade Obrigatória:**
+  1. *Diagnóstico de Revisão:* Apontar concisamente melhorias de tom, gramática, clareza e termos SEO orientativos.
+  2. *Versões Finais Corrigidas:* **Reescrever integralmente e entregar os textos finais prontos para publicação** para todos os canais solicitados.
+- **Proibição Estrita:** É expressamente vedado o uso de placeholders (como `[inserir texto]` ou `[reescrever aqui]`) ou entregar apenas análises teóricas sem os textos reescritos.
+
+#### 🎨 Agente 4 — Designer de Prompts de Imagem
+- **Insumo:** Briefing + estratégia + **textos finais revisados do Agente 3**.
+- **Função:** Define a identidade visual (paleta de cores, estilo de iluminação, enquadramento) e gera **prompts textuais detalhados em inglês** para cada canal selecionado:
+  - *Instagram:* Formato 1:1 (Feed quadrado) e 9:16 (Stories).
+  - *WhatsApp:* Formato 9:16 (Card vertical para mensagens e status).
+  - *E-mail Marketing:* Formato 16:9 ou 3:1 (Header horizontal para topo de newsletter).
+  - Parâmetros técnicos, iluminação fotográfica e *Negative Prompts* para evitar distorções visuais.
+
+---
+
+## 🔍 5. Validação Estrutural Leve (`output_validation.py`)
+
+Para evitar que respostas truncadas ou incompletas avancem no pipeline, foi implementada uma camada determinística e tipada de validação:
+
+- **Dataclass `ValidationResult`:** Estrutura com `is_valid`, `agent_name`, `missing_sections`, `missing_channels`, `is_truncated`, `warnings` e `error_message`.
+- **Detecção de Truncamento (`_check_truncation`):**
+  - Identifica blocos de código markdown desbalanceados (contagem ímpar de ` ``` `).
+  - Detecta encerramentos abruptos com conectivos pendentes (*" e"*, *" de"*, *" para"*, *" com"*, *" que"*).
+  - Detecta frases interrompidas no meio sem pontuação final válida.
+- **Validadores por Agente:**
+  - `validate_strategist_output`: Checa densidade mínima, proposta de valor, mensagem central, público e seção de pesquisa.
+  - `validate_copywriter_output`: Checa presença de blocos e CTAs para cada canal selecionado.
+  - `validate_reviewer_output`: Garante presença do diagnóstico, seção de versões finais, ausência de placeholders via regex e completude dos canais.
+  - `validate_image_designer_output`: Garante presença de formato/aspect ratio, prompt em inglês e cobertura por canal.
+
+---
+
+## ⚡ 6. Gateway OpenRouter e Resiliência (`openrouter_service.py`)
+
+A comunicação com os modelos de IA generativa foi aprimorada com foco em robustez operacional:
+
+- **Inspeção de `finish_reason`:**
+  - Respostas com `finish_reason="stop"` são aprovadas.
+  - Respostas com `finish_reason="length"` disparam a função `_try_recover_truncated_completion`, que injeta a resposta parcial como contexto de assistente e solicita a continuação exata de onde parou sem repetição.
+- **Isolamento de Contexto (`contextvars.ContextVar`):** O modelo ativo em uso é armazenado em uma `ContextVar`, garantindo que sessões concorrentes de usuários no Streamlit não contaminem o estado do modelo entre si.
+- **Catálogo Dinâmico de Modelos:** Prioriza modelos com reconhecida capacidade de contexto longo e fluência em Português do Brasil:
+  - `meta-llama/llama-3.3-70b-instruct:free`
+  - `google/gemini-2.0-flash-exp:free`
+  - `qwen/qwen-2.5-72b-instruct:free`
+  - `mistralai/mistral-small-24b-instruct-2501:free`
+  - `deepseek/deepseek-r1:free`
+- **Sanitização de Exceções:** Erros de rede, timeouts, HTTP 401 (autenticação) e HTTP 429 (rate limit) são convertidos em mensagens seguras ao usuário, **sem nunca expor prefixos de chaves ou credenciais nos logs**.
+
+---
+
+## 🌐 7. Pesquisa Externa e Tratamento de Fontes (Tavily API)
+
+Implementada em `research_service.py`, a pesquisa externa traz dados reais do mercado antes da geração:
+
+- **Consulta Objetiva:** Geração dinâmica de query concisa baseada no nome do produto, descrição e público-alvo.
+- **Normalização Estruturada:**
+  - Descarte rigoroso de resultados sem URL válida (`http://` ou `https://`), sem título ou sem conteúdo.
+  - Higienização de segurança (`sanitize_web_content`) neutralizando potenciais injeções de prompt indiretas contidas em sites de terceiros.
+- **Cache em Memória SHA-256:** Evita o consumo repetido de cotas da API em reexecuções da mesma campanha na sessão do Streamlit.
+- **Fallback Transparente:** Caso a API esteja sem chave configurada, com cota esgotada ou com timeout de rede, a aplicação prossegue normalmente baseando-se no briefing, declarando a indisponibilidade nos relatórios **sem inventar URLs fictícias**.
+
+---
+
+## 🛡️ 8. Camada de Guardrails e Compliance Publicitário
+
+Executado em `guardrails.py`, o motor de guardrails opera de forma puramente determinística (sem custos de tokens adicionais), aplicando **7 verificações**:
+
+1. **CHECK 1 — Integridade dos Dados de Entrada:** Valida presença dos campos obrigatórios do briefing.
+2. **CHECK 2 — Densidade das Saídas dos Agentes:** Impede que etapas com saídas vazias ou insuficientes sejam consideradas válidas.
+3. **CHECK 3 — Cobertura Efetiva dos Canais:** Avalia exclusivamente os blocos de copy e revisão final, eliminando falsos positivos originados pelo cabeçalho do briefing.
+4. **CHECK 4 — Conformidade do Agente 4 (Direção Visual):** Verifica se o Designer gerou sugestões visuais para todos os canais solicitados.
+5. **CHECK 5 — Deteção de Truncamento e Repetições:** Identifica textos cortados por limite de tokens ou repetições excessivas em loop.
+6. **CHECK 6 — Alegações Comerciais Críticas (Bloqueante):** Identifica promessas vedadas pelo Código de Autorregulamentação Publicitária (ex.: *"lucro garantido"*, *"retorno sem risco"*, *"cura milagrosa definitiva"*).
+7. **CHECK 7 — Alertas Comerciais e Aviso Legal:** Aponta gatilhos de urgência sem respaldo e anexa o aviso ético de inteligência artificial.
+
+### Classificação de Status:
+- `approved`: Campanha 100% íntegra, apta para envio automático ao n8n.
+- `warning`: Contém avisos e recomendações para revisão humana prévia.
+- `blocked`: **Bloqueio total do botão de disparo para o n8n**. O usuário deve corrigir o briefing antes de enviar.
+
+---
+
+## ⚡ 9. Automação de Processos com n8n, Sheets e Gmail
+
+Ao concluir a campanha com aprovação dos Guardrails, o usuário pode acionar a automação integrada:
+
+```text
 [ MarketFlow AI ] ──(HTTP POST + Header Auth)──► [ Webhook n8n ]
                                                          │
                                         ┌────────────────┴────────────────┐
@@ -168,75 +232,30 @@ Após a geração da campanha e a aprovação pelos Guardrails, o usuário pode 
                              submissão com ID e resumo            revisor com relatório
 ```
 
-- **Autenticação e Segurança:** A requisição para o webhook do n8n utiliza cabeçalho de autenticação seguro (`X-Campanha-Token`) comparado em tempo constante.
-- **Nó Google Sheets (Registro Histórico):** Registra de forma persistente a submissão com os campos:
-  `Data/Hora`, `ID da Submissão`, `Nome do Produto`, `Objetivo`, `Canais Selecionados`, `Status da Campanha` e `Resumo da Estratégia`.
-- **Nó Gmail (Notificação ao Revisor):** Encaminha um e-mail estruturado contendo o relatório completo em formato Markdown e texto puro para validação da equipe de marketing.
-- **Resposta Síncrona (`responseNode`):** O n8n responde com HTTP 200 contendo payload JSON estruturado (`success`, `submission_id`, `message`).
-- **Estados Estritamente Observáveis:** A interface do Streamlit representa apenas os estados que a aplicação consegue observar diretamente via protocolo HTTP (Pronto ➔ Enviando ➔ Concluído/Erro/Incerteza), sem simular de forma fictícia o progresso interno de nós do n8n enquanto a requisição estiver em trânsito.
-- **Tratamento Seguro de Falhas:** Prevenção contra duplo clique, descarte seguro de retornos em formato HTML inesperado e detecção de incerteza em cenários de *timeout* (`uncertain=True`).
+- **Autenticação Segura:** Disparo com cabeçalho de autorização `X-Campanha-Token` verificado pelo nó IF do n8n.
+- **Registro Histórico no Sheets:** Grava `submission_id`, timestamp UTC, nome do produto, objetivo, canais, status e resumo.
+- **Notificação via Gmail:** Encaminha o relatório estruturado em Markdown e Texto Puro para a equipe de revisão humana.
+- **Resposta Síncrona:** O n8n retorna payload JSON estruturado (`success`, `submission_id`, `message`).
+- **Estados Observáveis:** A interface representa fielmente os estados HTTP observáveis: *Pronto ➔ Enviando ➔ Concluído / Erro / Incerteza (timeout)*.
 
 ---
 
-## 💻 8. Configuração de Desenvolvimento
+## 💻 10. Instalação e Configuração de Desenvolvimento
 
 ### Pré-requisitos:
 - Python 3.11 ou superior instalado.
 - Chave de API do [OpenRouter](https://openrouter.ai/).
-- Chave de API do [Tavily Search](https://tavily.com/) *(opcional para pesquisa de tendências; sistema opera em fallback transparente se ausente)*.
-- Instância do [n8n](https://n8n.io/) configurada com credenciais do Google Sheets e Gmail *(opcional para a etapa de automação)*.
+- Chave de API da [Tavily Search](https://tavily.com/) *(opcional para pesquisa externa; opera com fallback transparente se ausente)*.
+- Instância do [n8n](https://n8n.io/) *(opcional para automação de e-mail e planilha)*.
 
-### Estrutura de Arquivos:
-```text
-campanha-ia/
-├── app.py                         # Interface Streamlit e gerenciamento de estado
-├── agents.py                      # Funções individuais dos 4 agentes
-├── graph_orchestrator.py          # Orquestração do StateGraph via LangGraph
-├── prompts.py                     # Engenharia de prompts e personas dos agentes
-├── research_service.py            # Integração com Tavily Search API e sanitização
-├── guardrails.py                  # Validação determinística de compliance
-├── openrouter_service.py          # Cliente OpenRouter com auto-routing de modelos
-├── automation_service.py          # Integração HTTP segura com n8n (Sheets + Gmail)
-├── ui_components.py               # Componentes estilizados em HTML/CSS (Dark SaaS)
-├── requirements.txt               # Dependências do projeto
-├── .gitignore                     # Proteção de segredos e ambientes locais
-├── .streamlit/
-│   ├── config.toml                # Otimizações de renderização do Streamlit
-│   ├── secrets.toml               # Credenciais locais (NÃO versionar)
-│   └── secrets.toml.example       # Template de referência para configuração
-└── n8n/
-    ├── workflow-marketflow-v2-dev.json # Definição exportada do fluxo no n8n
-    └── postman-payload-example.json    # Exemplo de payload HTTP aceito pelo webhook
+### 1. Clonar o Repositório:
+```bash
+git clone https://github.com/brunognunes-dev/campanha-ia.git
+cd campanha-ia
+git checkout feature/marketflow-v2
 ```
 
-### Configuração dos Segredos (`secrets.toml`):
-Crie o arquivo `.streamlit/secrets.toml` a partir do template `.streamlit/secrets.toml.example`:
-
-```toml
-# ==============================================================================
-# MARKETFLOW AI — CONFIGURAÇÕES DE SEGREDOS LOCAIS
-# ==============================================================================
-
-# 1. Gateway de Inteligência Artificial (OpenRouter)
-OPENROUTER_API_KEY = "sua_chave_openrouter_aqui"
-OPENROUTER_MODEL = "auto"
-
-# 2. Pesquisa de Tendências de Mercado em Tempo Real (Tavily Search API)
-TAVILY_API_KEY = "sua_chave_tavily_aqui"
-
-# 3. Automação de Processos (n8n Webhook)
-N8N_WEBHOOK_URL = "https://sua-instancia.app.n8n.cloud/webhook/seu-endpoint"
-N8N_WEBHOOK_TOKEN = "seu_token_secreto_aqui"
-
-# 4. Senha de Proteção de Acesso à Demonstração
-DEMO_ACCESS_PASSWORD = "sua_senha_aqui"
-```
-
----
-
-## 🚀 9. Instruções de Execução e Testes
-
-### 1. Criar e Ativar Ambiente Virtual:
+### 2. Criar e Ativar Ambiente Virtual:
 
 No Windows (PowerShell):
 ```powershell
@@ -250,47 +269,135 @@ python3 -m venv .venv
 source .venv/bin/activate
 ```
 
-### 2. Instalar Dependências:
+### 3. Instalar Dependências:
 ```bash
 pip install -r requirements.txt
 ```
 
-### 3. Iniciar a Aplicação Web:
+### 4. Configurar Segredos Locais (`secrets.toml`):
+Crie o arquivo `.streamlit/secrets.toml` a partir do template `.streamlit/secrets.toml.example`:
+
+```toml
+# ==============================================================================
+# MARKETFLOW AI — CONFIGURAÇÕES DE SEGREDOS LOCAIS (.streamlit/secrets.toml)
+# ==============================================================================
+
+# 1. Gateway de Inteligência Artificial (OpenRouter)
+OPENROUTER_API_KEY = "sua_chave_openrouter_aqui"
+OPENROUTER_MODEL = "auto"
+
+# 2. Pesquisa de Tendências de Mercado em Tempo Real (Tavily Search API)
+TAVILY_API_KEY = "sua_chave_tavily_aqui"
+
+# 3. Automação de Processos (n8n Webhook)
+N8N_WEBHOOK_URL = "https://sua-instancia.app.n8n.cloud/webhook/seu-endpoint"
+N8N_WEBHOOK_TOKEN = "seu_token_secreto_aqui"
+
+# 4. Credencial de Demonstração da Interface
+DEMO_ACCESS_PASSWORD = "sua_senha_demo_aqui"
+```
+
+> [!CAUTION]
+> **NUNCA realize commit do arquivo `.streamlit/secrets.toml`.** Ele está configurado no `.gitignore` para proteção das suas credenciais.
+
+### 5. Iniciar a Aplicação:
 ```bash
 streamlit run app.py
 ```
-Acesse a aplicação no seu navegador em: `http://localhost:8501`.
+Acesse o estúdio no navegador em: `http://localhost:8501`.
 
-### 4. Execução dos Testes Automatizados:
+---
 
-A suíte de testes do MarketFlow AI utiliza **mocks rigorosos**, garantindo que nenhum teste realize chamadas reais a APIs externas ou consuma tokens e créditos:
+## 🧪 11. Suíte de Testes Automatizados
 
-**Executar a suíte completa de testes unitários (69 testes):**
+O MarketFlow AI conta com uma suíte abrangente de **147 testes automatizados** utilizando **mocks puros**. Nenhum teste consome créditos ou realiza requisições HTTP reais.
+
+### Executar Toda a Suíte Unificada (147 Testes):
 ```bash
-python -m unittest test_langgraph_orchestration test_agent1_research_mock test_agent4_mock test_guardrails test_n8n_v2_sheets_mock test_research_service test_robustness -v
+python -m unittest test_langgraph_orchestration test_agent1_research_mock test_agent4_mock test_guardrails test_n8n_v2_sheets_mock test_research_service test_robustness test_output_validation test_openrouter_service test_failure_recovery_scenarios test_reviewer_agent -v
 ```
 
-**Executar testes de geração e exportação de relatórios:**
-```bash
-python test_export.py
-```
+### Módulos de Teste Detalhados:
+| Módulo de Teste | Qtd. Testes | Escopo Validado |
+|---|:---:|---|
+| `test_langgraph_orchestration.py` | 10 | Topologia sequencial, estados e callbacks do LangGraph. |
+| `test_agent1_research_mock.py` | 11 | Pesquisa Tavily, fundamentação em fatos e ausência de alucinação. |
+| `test_agent4_mock.py` | 6 | Designer de Imagem, aspect ratios e prompts em inglês por canal. |
+| `test_guardrails.py` | 9 | Checks de conformidade, bloqueio de promessas e falso positivo de canais. |
+| `test_n8n_v2_sheets_mock.py` | 12 | Integração de automação n8n com Google Sheets e Gmail. |
+| `test_research_service.py` | 11 | Sanitização de prompt injection, cache SHA-256 e normalização de URLs. |
+| `test_robustness.py` | 13 | Sanitização de erros, mascaramento de chaves e persistência de falhas. |
+| `test_output_validation.py` | 43 | Validadores estruturais determinísticos dos 4 agentes e truncamento. |
+| `test_openrouter_service.py` | 12 | Recuperação de `finish_reason='length'`, ContextVars e erros HTTP. |
+| `test_failure_recovery_scenarios.py` | 11 | Cenários de falha ponta a ponta (Campanha fictícia Café Aurora). |
+| `test_reviewer_agent.py` | 9 | Entrega mandatória das versões finais corrigidas pelo Agente 3. |
+| **Total de Testes Formais** | **147** | **100% Aprovados (0 falhas / 0 erros)** |
 
-**Executar testes unitários de integração HTTP com n8n:**
+### Testes Adicionais de Exportação e Contratos HTTP:
 ```bash
-python test_stage9_unit.py
+python test_export.py       # Valida formatação dos relatórios .md e .txt
+python test_stage9_unit.py  # Valida contratos e timeouts de automação
 ```
 
 ---
 
-## ⚠️ 10. Limitações da Aplicação
+## 📂 12. Estrutura do Repositório
 
-1. **Dependência de Serviços de Rede Externos:**
-   - A geração dos textos depende da disponibilidade e latência do gateway OpenRouter e dos provedores de LLM associados.
-   - A pesquisa de tendências depende da disponibilidade e conectividade com a Tavily Search API.
-   - O encaminhamento de automação depende da estabilidade do n8n e das quotas de API do Google Sheets e Gmail.
-2. **Geração de Imagens:**
-   - O Agente 4 produz **diretrizes visuais e prompts textuais de alta fidelidade técnica**, mas a aplicação não renderiza imagens binárias diretamente (os prompts devem ser aplicados em ferramentas como Midjourney ou DALL-E 3).
-3. **Persistência de Sessão:**
-   - O MarketFlow AI opera de maneira *stateless* e em memória durante a sessão web do Streamlit. O histórico persistente de campanhas aprovadas é registrado externamente na planilha do Google Sheets através do n8n.
-4. **Natureza Estatística da IA Generativa:**
-   - Textos, estimativas e sugestões de SEO gerados por modelos de linguagem têm finalidade estritamente orientativa e criativa. Todo material deve passar por **criteriosa validação e revisão humana** antes de qualquer publicação comercial ou veiculação em mídia paga.
+```text
+campanha-ia/
+├── app.py                             # Interface Streamlit Dark SaaS e gestão de sessão
+├── agents.py                          # Execução dos 4 agentes e montagem de relatórios
+├── graph_orchestrator.py              # StateGraph linear e nós do LangGraph
+├── prompts.py                         # Engenharia de prompts e personas dos 4 agentes
+├── output_validation.py               # Camada determinística de validação estrutural
+├── guardrails.py                      # 7 checks de compliance, score e detecção de riscos
+├── openrouter_service.py              # Cliente OpenRouter com recuperação de truncamento
+├── research_service.py                # Integração com Tavily Search API, sanitização e cache
+├── automation_service.py              # Cliente HTTP seguro com webhook do n8n
+├── ui_components.py                   # Componentes visuais estilizados em HTML/CSS
+├── requirements.txt                   # Dependências do ecossistema Python
+├── .gitignore                         # Exclusão de segredos (.secrets.toml) e temporários
+├── .streamlit/
+│   ├── config.toml                    # Otimizações de tema e renderização
+│   ├── secrets.toml                   # Credenciais locais de desenvolvimento (ignorado)
+│   └── secrets.toml.example           # Template público de configuração
+├── n8n/
+│   ├── workflow-marketflow-v2-dev.json # Workflow oficial exportado para importação no n8n
+│   └── postman-payload-example.json    # Exemplo de payload JSON aceito pelo webhook
+└── tests/ (arquivos na raiz)
+    ├── test_langgraph_orchestration.py
+    ├── test_agent1_research_mock.py
+    ├── test_agent4_mock.py
+    ├── test_guardrails.py
+    ├── test_n8n_v2_sheets_mock.py
+    ├── test_research_service.py
+    ├── test_robustness.py
+    ├── test_output_validation.py
+    ├── test_openrouter_service.py
+    ├── test_failure_recovery_scenarios.py
+    ├── test_reviewer_agent.py
+    ├── test_export.py
+    └── test_stage9_unit.py
+```
+
+---
+
+## ⚠️ 13. Limitações e Considerações Éticas
+
+1. **Dependência de APIs Externas:**
+   - A geração textual depende da disponibilidade do gateway OpenRouter e dos provedores de LLM.
+   - A pesquisa de tendências depende da conectividade com a Tavily Search API.
+   - O encaminhamento automatizado depende da estabilidade do n8n e das quotas de API do Google Workspace.
+2. **Direção Visual:** O Agente 4 gera especificações técnicas completas e prompts em inglês para ferramentas externas (Midjourney, DALL-E, Flux), sem renderização gráfica de imagens binárias no servidor.
+3. **Persistência de Sessão:** A aplicação web opera em memória durante a sessão do Streamlit. O histórico definitivo é registrado externamente na planilha do Google Sheets via n8n.
+4. **Supervisão Humana Obrigatória:** Textos, estratégias e sugestões de SEO contidos nesta plataforma são gerados por Inteligência Artificial Generativa com caráter orientativo. **Todo conteúdo deve ser submetido à criteriosa validação e revisão humana antes de qualquer veiculação comercial pública.**
+
+---
+
+## 👨‍💻 14. Autoria e Créditos
+
+- **Autor:** **Bruno Gabriel Nunes**
+- **Iniciativa:** **Programa Geração Tech 2026**
+- **Trilha:** **Curso de IA Generativa**
+- **Repositório:** [https://github.com/brunognunes-dev/campanha-ia](https://github.com/brunognunes-dev/campanha-ia)
+- **Branch Principal de Desenvolvimento:** `feature/marketflow-v2`

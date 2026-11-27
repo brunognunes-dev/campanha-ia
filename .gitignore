@@ -26,3 +26,8 @@ Thumbs.db
 
 # Teste com credencial
 scratch_test_models.py
+
+# Arquivos de prompt e especificações temporárias
+prompt*.txt
+prompt-*.txt
+*.prompt
